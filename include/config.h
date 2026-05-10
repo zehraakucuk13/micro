@@ -112,11 +112,11 @@ constexpr float OVER_TEMPERATURE_CLEAR_C = 50.0F;
 // PID is used only as a bounded PWM helper after the safe threshold decision
 // has already selected heating, cooling, or humidifying.
 constexpr double TEMPERATURE_PID_KP = 20.0;
-constexpr double TEMPERATURE_PID_KI = 0.0;
-constexpr double TEMPERATURE_PID_KD = 0.0;
+constexpr double TEMPERATURE_PID_KI = 0.05;
+constexpr double TEMPERATURE_PID_KD = 2.0;
 constexpr float TEMPERATURE_PID_INTEGRAL_LIMIT = 80.0F;
 constexpr double HUMIDITY_PID_KP = 5.0;
-constexpr double HUMIDITY_PID_KI = 0.0;
+constexpr double HUMIDITY_PID_KI = 0.02;
 constexpr double HUMIDITY_PID_KD = 0.0;
 constexpr float HUMIDITY_PID_INTEGRAL_LIMIT = 120.0F;
 
