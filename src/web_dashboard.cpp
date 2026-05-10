@@ -71,81 +71,90 @@ void handleRoot() {
   const SystemData &data = *systemData;
 
   String html;
-  html.reserve(6500);
+  html.reserve(13500);
   html += F("<!doctype html><html><head><meta charset='utf-8'>");
   html += F("<meta name='viewport' content='width=device-width, initial-scale=1'>");
   html += F("<title>Calibration Cabinet</title>");
-  html += F("<style>body{font-family:Arial,sans-serif;margin:24px;background:#f5f7fa;color:#18202a}");
-  html += F("h1{font-size:24px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}");
-  html += F(".card{background:white;border:1px solid #d8dee9;border-radius:8px;padding:14px}");
-  html += F(".label{font-size:13px;color:#667085}.value{font-size:28px;font-weight:700;margin-top:4px}");
-  html += F("table{width:100%;border-collapse:collapse;background:white}td,th{border-bottom:1px solid #e4e7ec;padding:8px;text-align:left}");
-  html += F("input{box-sizing:border-box;width:100%;font-size:18px;padding:9px;margin:6px 0 10px;border:1px solid #b8c0cc;border-radius:6px}");
-  html += F("button{font-size:16px;padding:10px 14px;border:0;border-radius:6px;background:#175cd3;color:white}");
-  html += F(".alarm{color:#b42318}.notice{background:#ecfdf3;border:1px solid #abefc6;padding:10px;border-radius:6px}</style>");
+  html += F("<style>*{box-sizing:border-box}body{margin:0;background:#0f1012;color:#f2f2f0;font-family:Arial,Helvetica,sans-serif;letter-spacing:0}");
+  html += F(".shell{width:min(1180px,calc(100% - 32px));margin:0 auto;padding:22px 0 28px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0 18px;border-bottom:1px solid #34373d}");
+  html += F(".brand{display:flex;align-items:center;gap:12px;min-width:0}.mark{display:grid;width:42px;height:42px;place-items:center;border:1px solid #34373d;border-radius:8px;background:#202327;color:#f2f2f0;font-size:16px;font-weight:800}");
+  html += F("h1{margin:0;font-size:22px;line-height:1.15;font-weight:800}.subtitle{margin-top:4px;color:#a7a7a2;font-size:13px}.status-pill{display:inline-flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid #34373d;border-radius:999px;background:#181a1d;color:#f2f2f0;font-size:13px;font-weight:800;white-space:nowrap}");
+  html += F(".status-dot{width:8px;height:8px;border-radius:999px;background:#f2f2f0;box-shadow:0 0 0 4px rgba(242,242,240,.08)}.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);gap:16px;margin-top:18px}");
+  html += F(".metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:#181a1d;border:1px solid #292c31;border-radius:8px;box-shadow:0 18px 45px rgba(0,0,0,.28)}");
+  html += F(".metric{min-height:158px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}.metric.featured{background:#eeeeea;color:#111;border-color:#eeeeea}.label{color:#a7a7a2;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.featured .label{color:#555550}");
+  html += F(".value{margin-top:13px;font-size:44px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}.unit{font-size:20px;font-weight:800;color:currentColor;opacity:.78}.small-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:13px;border-top:1px solid rgba(160,160,155,.28);color:inherit;font-size:13px}.small-row span{color:inherit;opacity:.66}");
+  html += F(".panel{padding:16px}.panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}h2{margin:0;font-size:16px;line-height:1.2}.state{padding:18px;background:#23262b;border:1px solid #34373d;border-radius:8px;box-shadow:0 18px 45px rgba(0,0,0,.28)}");
+  html += F(".state-value{margin-top:9px;font-size:34px;font-weight:800}.alarm{color:#f2f2f0}.message{margin:12px 0 0;color:#a7a7a2;font-size:14px;line-height:1.45}.notice{margin-top:12px;padding:11px 12px;border:1px solid #34373d;border-radius:8px;background:#202327;color:#f2f2f0;font-size:14px;font-weight:800}");
+  html += F(".status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.mini{padding:11px;border:1px solid #292c31;border-radius:8px;background:#202327}.mini-name{color:#a7a7a2;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}.mini-value{margin-top:7px;font-size:15px;font-weight:800}.mini-sub{margin-top:5px;color:#74746f;font-size:12px;font-weight:800}.chip{display:inline-flex;align-items:center;gap:7px}.chip:before{content:'';width:7px;height:7px;border-radius:999px;background:currentColor;opacity:.9}");
+  html += F("form{display:grid;gap:12px}.field label{display:block;margin-bottom:6px;color:#a7a7a2;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}input{width:100%;height:46px;border:1px solid #34373d;border-radius:8px;background:#101113;color:#f2f2f0;font-size:18px;font-weight:800;padding:0 12px;outline:none}");
+  html += F("button{width:100%;height:46px;border:1px solid #eeeeea;border-radius:8px;background:#eeeeea;color:#111;font-size:15px;font-weight:800}.logs{margin-top:16px;overflow:hidden}table{width:100%;border-collapse:collapse;background:#181a1d}th{background:#202327;color:#a7a7a2;font-size:12px;letter-spacing:.06em;text-transform:uppercase}th,td{padding:11px 12px;border-bottom:1px solid #292c31;text-align:left;font-size:14px}td:first-child{width:120px;color:#74746f;font-weight:800;font-variant-numeric:tabular-nums}tr:last-child td{border-bottom:0}");
+  html += F("@media(max-width:820px){.layout,.metrics,.status-grid{grid-template-columns:1fr}.topbar{display:grid;align-items:start}.value{font-size:38px}}</style>");
   html += F("<script>setTimeout(function(){if(!document.querySelector('input:focus'))location.reload();},");
   html += String(WEB_REFRESH_INTERVAL_SECONDS * 1000UL);
-  html += F(");</script></head><body>");
-  html += F("<h1>Thermometer Calibration Cabinet</h1><div class='grid'>");
-
-  html += F("<div class='card'><div class='label'>Temperature</div><div class='value'>");
-  html += htmlEscape(formatFloatOrDash(data.currentTemperatureC, " C", data.hasValidSensorReading));
-  html += F("</div></div>");
-
-  html += F("<div class='card'><div class='label'>Humidity</div><div class='value'>");
-  html += htmlEscape(formatFloatOrDash(data.currentHumidityRh, "%", data.hasValidSensorReading));
-  html += F("</div></div>");
-
-  html += F("<div class='card'><div class='label'>Temperature Setpoint</div><div class='value'>");
-  html += String(data.temperatureSetpointC, 0);
-  html += F(" C</div></div>");
-
-  html += F("<div class='card'><div class='label'>Humidity Setpoint</div><div class='value'>");
-  html += String(data.humiditySetpointRh, 0);
-  html += F("%</div></div>");
-
-  html += F("</div><div class='card' style='margin-top:12px'><div class='label'>State</div><div class='value ");
-  html += data.alarmActive ? F("alarm") : F("");
-  html += F("'>");
+  html += F(");</script></head><body><main class='shell'>");
+  html += F("<header class='topbar'><div class='brand'><div class='mark'>TC</div><div><h1>Thermometer Calibration Cabinet</h1><div class='subtitle'>ESP32 calibration chamber monitoring</div></div></div>");
+  html += F("<div class='status-pill'><span class='status-dot'></span>");
   html += htmlEscape(String(stateToString(data.state)));
-  if (data.alarmActive) {
-    html += F(" - ");
-    html += htmlEscape(String(alarmReasonToString(data.alarmReason)));
-  }
-  html += F("</div><p>");
-  html += htmlEscape(data.lastMessage);
-  if (!data.controlEnabled && !data.alarmActive) {
-    html += F("<br>Control waiting for setpoint input");
-  }
-  html += F("</p></div>");
+  html += F("</div></header><section class='layout'><div><div class='metrics'>");
 
-  if (webNotice.length() > 0) {
-    html += F("<div class='notice' style='margin-top:12px'>");
-    html += htmlEscape(webNotice);
-    html += F("</div>");
-  }
-
-  html += F("<div class='card' style='margin-top:12px'><h2>Setpoints</h2>");
-  html += F("<form method='POST' action='/setpoints'>");
-  html += F("<label class='label' for='temp'>Temperature setpoint (0-50 C)</label>");
-  html += F("<input id='temp' name='temp' inputmode='decimal' type='number' min='");
-  html += String(MIN_TEMPERATURE_SETPOINT_C, 0);
-  html += F("' max='");
-  html += String(MAX_TEMPERATURE_SETPOINT_C, 0);
-  html += F("' step='1' value='");
+  html += F("<article class='card metric featured'><div><div class='label'>Temperature</div><div class='value'>");
+  html += htmlEscape(formatFloatOrDash(data.currentTemperatureC, " C", data.hasValidSensorReading));
+  html += F("</div></div><div class='small-row'><span>Target</span><strong>");
   html += String(data.temperatureSetpointC, 0);
-  html += F("'>");
-  html += F("<label class='label' for='humidity'>Humidity setpoint (20-100%)</label>");
-  html += F("<input id='humidity' name='humidity' inputmode='decimal' type='number' min='");
-  html += String(MIN_HUMIDITY_SETPOINT_RH, 0);
-  html += F("' max='");
-  html += String(MAX_HUMIDITY_SETPOINT_RH, 0);
-  html += F("' step='1' value='");
-  html += String(data.humiditySetpointRh, 0);
-  html += F("'>");
-  html += F("<button type='submit'>Update Setpoints</button></form></div>");
+  html += F(" C</strong></div></article>");
 
-  html += F("<h2>Last 10 Log Entries</h2><table><tr><th>Time</th><th>Message</th></tr>");
+  html += F("<article class='card metric'><div><div class='label'>Humidity</div><div class='value'>");
+  html += htmlEscape(formatFloatOrDash(data.currentHumidityRh, "%", data.hasValidSensorReading));
+  html += F("</div></div><div class='small-row'><span>Target</span><strong>");
+  html += String(data.humiditySetpointRh, 0);
+  html += F("%</strong></div></article>");
+
+  html += F("<article class='card metric'><div><div class='label'>Temperature Setpoint</div><div class='value'>");
+  html += String(data.temperatureSetpointC, 0);
+  html += F(" <span class='unit'>C</span></div></div><div class='small-row'><span>Safe range</span><strong>0-50 C</strong></div></article>");
+
+  html += F("<article class='card metric'><div><div class='label'>Humidity Setpoint</div><div class='value'>");
+  html += String(data.humiditySetpointRh, 0);
+  html += F("<span class='unit'>%</span></div></div><div class='small-row'><span>Safe range</span><strong>20-100%</strong></div></article></div>");
+
+  html += F("<section class='card panel' style='margin-top:16px'><div class='panel-title'><h2>Actuator Status</h2></div><div class='status-grid'>");
+  html += F("<div class='mini'><div class='mini-name'>Heater</div><div class='mini-value chip'>");
+  html += data.heaterActive ? F("ON") : F("OFF");
+  html += F("</div><div class='mini-sub'>Current: ");
+  html += String(data.heaterPower);
+  html += F(" PWM</div><div class='mini-sub'>Range: ");
+  html += String(HEATER_PID_MIN_POWER);
+  html += F("-");
+  html += String(HEATER_ON_POWER);
+  html += F(" PWM</div></div><div class='mini'><div class='mini-name'>Peltier</div><div class='mini-value chip'>");
+  html += data.peltierActive ? F("ON") : F("OFF");
+  html += F("</div><div class='mini-sub'>Current: ");
+  html += String(data.peltierPower);
+  html += F(" PWM</div><div class='mini-sub'>Range: ");
+  html += String(PELTIER_PID_MIN_POWER);
+  html += F("-");
+  html += String(PELTIER_ON_POWER);
+  html += F(" PWM</div></div><div class='mini'><div class='mini-name'>Mist Maker</div><div class='mini-value chip'>");
+  html += data.humidifierActive ? F("ON") : F("OFF");
+  html += F("</div><div class='mini-sub'>Current: ");
+  html += String(data.humidifierPower);
+  html += F(" PWM</div><div class='mini-sub'>Range: ");
+  html += String(HUMIDIFIER_PID_MIN_POWER);
+  html += F("-");
+  html += String(HUMIDIFIER_ON_POWER);
+  html += F(" PWM</div></div><div class='mini'><div class='mini-name'>Circulation Fan</div><div class='mini-value chip'>");
+  if (data.fanSpeed == FAN_OFF) {
+    html += F("OFF");
+  } else if (data.fanSpeed >= FAN_HIGH_DRYING) {
+    html += F("HIGH");
+  } else {
+    html += F("LOW");
+  }
+  html += F("</div><div class='mini-sub'>Current: ");
+  html += String(data.fanSpeed);
+  html += F(" PWM</div></div></div></section>");
+
+  html += F("<section class='card logs'><div class='panel-title panel'><h2>Last 10 Log Entries</h2></div><table><tr><th>Time</th><th>Message</th></tr>");
   const uint8_t count = loggerCount();
   for (uint8_t i = 0; i < count; i++) {
     const LogEntry entry = loggerGet(i);
@@ -155,7 +164,63 @@ void handleRoot() {
     html += htmlEscape(entry.message);
     html += F("</td></tr>");
   }
-  html += F("</table></body></html>");
+  html += F("</table></section></div><aside>");
+
+  html += F("<section class='state'><div class='label'>Current State</div><div class='state-value ");
+  html += data.alarmActive ? F("alarm") : F("");
+  html += F("'>");
+  html += htmlEscape(String(stateToString(data.state)));
+  if (data.alarmActive) {
+    html += F(" - ");
+    html += htmlEscape(String(alarmReasonToString(data.alarmReason)));
+  }
+  html += F("</div><p class='message'>");
+  html += htmlEscape(data.lastMessage);
+  if (!data.controlEnabled && !data.alarmActive) {
+    html += F("<br>Control waiting for setpoint input");
+  }
+  html += F("</p></section>");
+
+  html += F("<section class='card panel' style='margin-top:12px'><div class='panel-title'><h2>Safety</h2></div><div class='status-grid'>");
+  html += F("<div class='mini'><div class='mini-name'>Sensor</div><div class='mini-value chip'>");
+  html += data.sensorFaultActive ? F("FAULT") : F("OK");
+  html += F("</div></div><div class='mini'><div class='mini-name'>Alarm</div><div class='mini-value chip'>");
+  if (data.alarmActive) {
+    html += htmlEscape(String(alarmReasonToString(data.alarmReason)));
+  } else {
+    html += F("NONE");
+  }
+  html += F("</div></div><div class='mini'><div class='mini-name'>Overtemp</div><div class='mini-value chip'>");
+  html += data.overTemperatureActive ? F("ACTIVE") : F("CLEAR");
+  html += F("</div></div><div class='mini'><div class='mini-name'>Control</div><div class='mini-value chip'>");
+  html += data.controlEnabled ? F("RUNNING") : F("WAITING");
+  html += F("</div></div></div></section>");
+
+  if (webNotice.length() > 0) {
+    html += F("<div class='notice'>");
+    html += htmlEscape(webNotice);
+    html += F("</div>");
+  }
+
+  html += F("<section class='card panel' style='margin-top:12px'><div class='panel-title'><h2>Setpoints</h2></div>");
+  html += F("<form method='POST' action='/setpoints'><div class='field'>");
+  html += F("<label for='temp'>Temperature setpoint</label>");
+  html += F("<input id='temp' name='temp' inputmode='decimal' type='number' min='");
+  html += String(MIN_TEMPERATURE_SETPOINT_C, 0);
+  html += F("' max='");
+  html += String(MAX_TEMPERATURE_SETPOINT_C, 0);
+  html += F("' step='1' value='");
+  html += String(data.temperatureSetpointC, 0);
+  html += F("'></div><div class='field'>");
+  html += F("<label for='humidity'>Humidity setpoint</label>");
+  html += F("<input id='humidity' name='humidity' inputmode='decimal' type='number' min='");
+  html += String(MIN_HUMIDITY_SETPOINT_RH, 0);
+  html += F("' max='");
+  html += String(MAX_HUMIDITY_SETPOINT_RH, 0);
+  html += F("' step='1' value='");
+  html += String(data.humiditySetpointRh, 0);
+  html += F("'>");
+  html += F("</div><button type='submit'>Update Setpoints</button></form></section></aside></section></main></body></html>");
 
   server.send(200, "text/html", html);
 }

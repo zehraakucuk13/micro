@@ -109,14 +109,16 @@ constexpr float HUMIDITY_TOLERANCE_RH = 2.0F;
 constexpr float OVER_TEMPERATURE_THRESHOLD_C = 50.0F;
 constexpr float OVER_TEMPERATURE_CLEAR_C = 50.0F;
 
-// PID constants are provided for future tuning. The v1 firmware uses safe
-// threshold control by default instead of depending on aggressive PID tuning.
-constexpr double TEMPERATURE_PID_KP = 2.0;
-constexpr double TEMPERATURE_PID_KI = 0.1;
-constexpr double TEMPERATURE_PID_KD = 0.5;
-constexpr double HUMIDITY_PID_KP = 2.0;
-constexpr double HUMIDITY_PID_KI = 0.05;
-constexpr double HUMIDITY_PID_KD = 0.25;
+// PID is used only as a bounded PWM helper after the safe threshold decision
+// has already selected heating, cooling, or humidifying.
+constexpr double TEMPERATURE_PID_KP = 20.0;
+constexpr double TEMPERATURE_PID_KI = 0.0;
+constexpr double TEMPERATURE_PID_KD = 0.0;
+constexpr float TEMPERATURE_PID_INTEGRAL_LIMIT = 80.0F;
+constexpr double HUMIDITY_PID_KP = 5.0;
+constexpr double HUMIDITY_PID_KI = 0.0;
+constexpr double HUMIDITY_PID_KD = 0.0;
+constexpr float HUMIDITY_PID_INTEGRAL_LIMIT = 120.0F;
 
 // ---------------------------------------------------------------------------
 // PWM / actuator configuration
@@ -140,6 +142,9 @@ constexpr uint8_t COOLING_FAN_PWM_CHANNEL = 4;
 constexpr uint8_t HEATER_ON_POWER = 220;
 constexpr uint8_t PELTIER_ON_POWER = 120;
 constexpr uint8_t HUMIDIFIER_ON_POWER = 255;
+constexpr uint8_t HEATER_PID_MIN_POWER = 180;
+constexpr uint8_t PELTIER_PID_MIN_POWER = 90;
+constexpr uint8_t HUMIDIFIER_PID_MIN_POWER = 180;
 
 constexpr uint8_t FAN_OFF = 0;
 constexpr uint8_t FAN_LOW_CIRCULATION = 85;

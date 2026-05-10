@@ -1,11 +1,76 @@
 #include "controller.h"
 
+#include <math.h>
+
 #include "actuators.h"
 #include "alarm.h"
 
 namespace {
 uint8_t maxFanSpeed(uint8_t current, uint8_t candidate) {
   return candidate > current ? candidate : current;
+}
+
+float clampFloat(float value, float minValue, float maxValue) {
+  if (value < minValue) {
+    return minValue;
+  }
+  if (value > maxValue) {
+    return maxValue;
+  }
+  return value;
+}
+
+uint8_t boundedPidPower(float pidMagnitude,
+                        uint8_t minimumPower,
+                        uint8_t maximumPower) {
+  const float bounded = clampFloat(pidMagnitude,
+                                   static_cast<float>(minimumPower),
+                                   static_cast<float>(maximumPower));
+  return static_cast<uint8_t>(bounded);
+}
+
+float calculateTemperaturePid(SystemData &data, float deltaSeconds) {
+  static float integral = 0.0F;
+  static float previousError = 0.0F;
+  static bool hasPreviousError = false;
+
+  const float error = data.temperatureSetpointC - data.currentTemperatureC;
+  integral += error * deltaSeconds;
+  integral = clampFloat(integral,
+                        -TEMPERATURE_PID_INTEGRAL_LIMIT,
+                        TEMPERATURE_PID_INTEGRAL_LIMIT);
+
+  const float derivative = hasPreviousError && deltaSeconds > 0.0F
+                               ? (error - previousError) / deltaSeconds
+                               : 0.0F;
+  previousError = error;
+  hasPreviousError = true;
+
+  return static_cast<float>(TEMPERATURE_PID_KP) * error +
+         static_cast<float>(TEMPERATURE_PID_KI) * integral +
+         static_cast<float>(TEMPERATURE_PID_KD) * derivative;
+}
+
+float calculateHumidityPid(SystemData &data, float deltaSeconds) {
+  static float integral = 0.0F;
+  static float previousError = 0.0F;
+  static bool hasPreviousError = false;
+
+  const float error = data.humiditySetpointRh - data.currentHumidityRh;
+  integral += error * deltaSeconds;
+  integral = clampFloat(integral,
+                        -HUMIDITY_PID_INTEGRAL_LIMIT,
+                        HUMIDITY_PID_INTEGRAL_LIMIT);
+
+  const float derivative = hasPreviousError && deltaSeconds > 0.0F
+                               ? (error - previousError) / deltaSeconds
+                               : 0.0F;
+  previousError = error;
+  hasPreviousError = true;
+
+  return static_cast<float>(HUMIDITY_PID_KP) * error +
+         static_cast<float>(HUMIDITY_PID_KI) * integral +
+         static_cast<float>(HUMIDITY_PID_KD) * derivative;
 }
 
 void applyAlarmOutputs(SystemData &data) {
@@ -35,6 +100,7 @@ void controllerUpdate(SystemData &data) {
   if (now - lastControlMs < CONTROL_LOOP_INTERVAL_MS) {
     return;
   }
+  const unsigned long elapsedMs = now - lastControlMs;
   lastControlMs = now;
 
   data.overTemperatureActive =
@@ -91,18 +157,30 @@ void controllerUpdate(SystemData &data) {
 
   uint8_t heaterPower = 0;
   uint8_t peltierPower = 0;
-  bool humidifierEnabled = false;
+  uint8_t humidifierPower = 0;
   uint8_t fanSpeed = FAN_OFF;
   uint8_t coolingFanSpeed = COOLING_FAN_OFF;
   SystemState dominantState = STABLE;
+  const float temperaturePidOutput = (needsHeating || needsCooling)
+                                         ? calculateTemperaturePid(data, elapsedMs / 1000.0F)
+                                         : 0.0F;
+  const float temperaturePidMagnitude = fabs(temperaturePidOutput);
+  const float humidityPidOutput = needsHumidifying
+                                      ? calculateHumidityPid(data, elapsedMs / 1000.0F)
+                                      : 0.0F;
+  const float humidityPidMagnitude = fabs(humidityPidOutput);
 
   if (needsHeating) {
-    heaterPower = HEATER_ON_POWER;
+    heaterPower = boundedPidPower(temperaturePidMagnitude,
+                                  HEATER_PID_MIN_POWER,
+                                  HEATER_ON_POWER);
     peltierPower = 0;
     fanSpeed = maxFanSpeed(fanSpeed, FAN_LOW_CIRCULATION);
     dominantState = HEATING;
   } else if (needsCooling) {
-    peltierPower = PELTIER_ON_POWER;
+    peltierPower = boundedPidPower(temperaturePidMagnitude,
+                                   PELTIER_PID_MIN_POWER,
+                                   PELTIER_ON_POWER);
     heaterPower = 0;
     fanSpeed = maxFanSpeed(fanSpeed, FAN_HIGH_COOLING);
     coolingFanSpeed = COOLING_FAN_ON;
@@ -110,13 +188,15 @@ void controllerUpdate(SystemData &data) {
   }
 
   if (needsHumidifying) {
-    humidifierEnabled = true;
+    humidifierPower = boundedPidPower(humidityPidMagnitude,
+                                      HUMIDIFIER_PID_MIN_POWER,
+                                      HUMIDIFIER_ON_POWER);
     fanSpeed = maxFanSpeed(fanSpeed, FAN_LOW_CIRCULATION);
     if (dominantState == STABLE) {
       dominantState = HUMIDIFYING;
     }
   } else if (needsDrying) {
-    humidifierEnabled = false;
+    humidifierPower = 0;
     fanSpeed = maxFanSpeed(fanSpeed, FAN_HIGH_DRYING);
     if (dominantState == STABLE) {
       dominantState = DRYING;
@@ -129,7 +209,7 @@ void controllerUpdate(SystemData &data) {
 
   setHeaterPower(data, heaterPower);
   setPeltierPower(data, peltierPower);
-  setHumidifier(data, humidifierEnabled);
+  setHumidifierPower(data, humidifierPower);
   setFanSpeed(data, fanSpeed);
   setCoolingFanSpeed(data, coolingFanSpeed);
   setBuzzer(data, false);
